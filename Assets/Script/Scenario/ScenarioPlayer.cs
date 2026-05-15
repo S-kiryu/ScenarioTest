@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public class ScenarioPlayer : MonoBehaviour
@@ -14,12 +15,20 @@ public class ScenarioPlayer : MonoBehaviour
         Show();
     }
 
+    private void Update()
+    {
+        if (Keyboard.current.spaceKey.wasPressedThisFrame)
+        {
+            Next();
+        } 
+    }
+
+
     // 現在のIDに対応するシナリオデータを表示する
     public void Show()
     {
         if (!loader.scenarioDict.ContainsKey(currentId))
         {
-            //Debug.LogError($"ID {currentId} が存在しない！");
             return;
         }
         // 現在のIDに対応するシナリオデータを取得
@@ -35,7 +44,6 @@ public class ScenarioPlayer : MonoBehaviour
         //今のIDが存在するかチェック
         if (!loader.scenarioDict.ContainsKey(currentId))
         {
-            //Debug.LogError($"現在ID {currentId} が存在しない！");
             return;
         }
 
@@ -50,7 +58,6 @@ public class ScenarioPlayer : MonoBehaviour
         // 次のIDが存在するかチェック
         if (!loader.scenarioDict.ContainsKey(data.nextId))
         {
-            //Debug.LogError($"次のID {data.nextId} が存在しない！");
             return;
         }
 
