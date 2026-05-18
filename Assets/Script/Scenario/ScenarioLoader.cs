@@ -2,6 +2,12 @@
 using System.IO;
 using UnityEngine;
 
+/// <summary>
+/// CSVファイルは以下の形式で作成されていること
+/// このシナリオのID,このシナリオの名前,このシナリオのテキスト,次のシナリオのID,
+/// 選択肢1のテキスト,選択肢1の次のシナリオのID,
+/// 選択肢2のテキスト,選択肢2の次のシナリオのID,...
+/// </summary>
 public class ScenarioLoader : MonoBehaviour
 {
     // シナリオIDをキー、シナリオデータを値とする辞書
@@ -45,8 +51,27 @@ public class ScenarioLoader : MonoBehaviour
                 id = int.Parse(data[0]),
                 name = data[1],
                 text = data[2],
-                nextId = int.Parse(data[3])
+                nextId = int.Parse(data[3]),
+                choices = new List<ChoiceData>()
             };
+
+            if (data.Length > 5 && !string.IsNullOrEmpty(data[4]))
+            {
+                for (int i = 4; i < data.Length; i += 2)
+                {
+                    // 範囲チェック
+                    if (i + 1 >= data.Length) break;
+
+                    // 空チェック
+                    if (string.IsNullOrEmpty(data[i])) continue;
+
+                    scenario.choices.Add(new ChoiceData
+                    {
+                        text = data[i],
+                        nextId = int.Parse(data[i + 1])
+                    });
+                }
+            }
 
             //ディクショナリーにシナリオデータを追加
             scenarioDict.Add(scenario.id, scenario);
