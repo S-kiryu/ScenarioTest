@@ -7,6 +7,8 @@ public class ScenarioPlayer : MonoBehaviour
     public ScenarioLoader loader;
     [Header("名前")] public Text nameText;
     [Header("テキスト")] public Text dialogueText;
+    public GameObject choiceButtonPrefab;
+    public Transform choiceParent;
 
     private int currentId = 0;
 
@@ -20,7 +22,7 @@ public class ScenarioPlayer : MonoBehaviour
         if (Keyboard.current.spaceKey.wasPressedThisFrame)
         {
             Next();
-        } 
+        }
     }
 
 
@@ -36,6 +38,10 @@ public class ScenarioPlayer : MonoBehaviour
 
         nameText.text = data.name;
         dialogueText.text = data.text;
+        if (data.choices != null && data.choices.Count > 0)
+        {
+            ShowChoices();
+        }
     }
 
     //次のシナリオに進む
@@ -47,12 +53,18 @@ public class ScenarioPlayer : MonoBehaviour
             return;
         }
 
+
         var data = loader.scenarioDict[currentId];
 
         if (data.nextId == -1)
         {
             Debug.Log("終了！");
             return;
+        }
+
+        if (data.choices != null && data.choices.Count > 0)
+        {
+            return; // 分岐中は進めない
         }
 
         // 次のIDが存在するかチェック
@@ -62,6 +74,50 @@ public class ScenarioPlayer : MonoBehaviour
         }
 
         currentId = data.nextId;
+        Show();
+    }
+
+    public void ShowChoices()
+    {
+        var data = loader.scenarioDict[currentId];
+
+        // 既存ボタン削除
+        foreach (Transform child in choiceParent)
+        {
+            Destroy(child.gameObject);
+        }
+
+        foreach (var choice in data.choices)
+        {
+            // ボタン生成
+            GameObject buttonObj = Instantiate(choiceButtonPrefab, choiceParent);
+
+            // テキスト設定
+            Text text = buttonObj.GetComponentInChildren<Text>();
+            Debug.Log(text);
+            text.text = choice.text;
+
+            // ボタン処理
+            Button btn = buttonObj.GetComponent<Button>();
+            int nextId = choice.nextId;
+
+            btn.onClick.AddListener(() =>
+            {
+                OnSelect(nextId);
+            });
+        }
+    }
+
+    public void OnSelect(int nextId)
+    {
+        currentId = nextId;
+
+        // 選択肢消す
+        foreach (Transform child in choiceParent)
+        {
+            Destroy(child.gameObject);
+        }
+
         Show();
     }
 }
